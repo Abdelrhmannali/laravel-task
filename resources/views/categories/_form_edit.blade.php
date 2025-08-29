@@ -1,5 +1,5 @@
 <form id="catForm">
-  {{-- hidden id (فاضي في حالة create) --}}
+
   <input type="hidden" name="id" value="{{ $category->id ?? '' }}">
 
   <div class="mb-3">

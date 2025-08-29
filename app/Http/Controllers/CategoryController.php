@@ -8,7 +8,6 @@ use Illuminate\Support\Facades\DB;
 
 class CategoryController extends Controller
 {
-    // صفحة الواجهة
     public function view() {
         return view('categories.index');
     }
@@ -20,24 +19,19 @@ public function list(Request $request)
     $search  = trim((string)$request->get('search', ''));
     $parent  = $request->filled('parent_id') ? $request->get('parent_id') : null;
 
-    // base query مع علاقة الأب
     $base = Category::with('parent')
         ->when($search !== '', fn($q) => $q->where('name', 'like', "%{$search}%"))
         ->when($parent !== null, fn($q) => $q->where('parent_id', $parent));
 
-    // إجمالي السجلات
     $total = (clone $base)->count();
 
-    // offset
     $offset = ($page - 1) * $perPage;
 
-    // اجلب البيانات
     $rows = $base->orderBy('id','asc')
                  ->skip($offset)
                  ->take($perPage)
                  ->get();
 
-    // حولها للـ format اللي محتاجه
     $rows = $rows->map(fn($cat)=>[
         'id'          => $cat->id,
         'name'        => $cat->name,
@@ -46,7 +40,6 @@ public function list(Request $request)
         'created_at'  => $cat->created_at,
     ]);
 
-    // معلومات الصفحات
     $lastPage = (int) ceil($total / $perPage);
 
     return response()->json([
@@ -62,7 +55,7 @@ public function list(Request $request)
     ]);
 }
 
-    // API: create
+
     public function store(Request $request)
     {
         $data = $request->validate([
@@ -74,7 +67,7 @@ public function list(Request $request)
         return response()->json(['success'=>true,'data'=>$cat], 201);
     }
 
-    // API: update
+
     public function update($id, Request $request)
     {
         $cat = Category::findOrFail($id);
@@ -88,14 +81,13 @@ public function list(Request $request)
         return response()->json(['success'=>true,'data'=>$cat]);
     }
 
-    // API: delete one
+
     public function destroy($id)
     {
         Category::findOrFail($id)->delete();
         return response()->json(['success'=>true]);
     }
 
-    // API: bulk delete
     public function destroyMultiple(Request $request)
     {
         $ids = $request->validate(['ids'=>'required|array','ids.*'=>'integer|exists:categories,id'])['ids'];
@@ -103,7 +95,6 @@ public function list(Request $request)
         return response()->json(['success'=>true,'deleted'=>count($ids)]);
     }
 
-    // API: tree (هرمي) — يُرجع مصفوفة متداخلة
     public function tree()
     {
         $all = Category::orderBy('name')->get(['id','name','parent_id']);
@@ -123,7 +114,7 @@ public function list(Request $request)
 
         return response()->json(['data' => $build(0)]);
     }
-    // CategoryController.php
+
 public function create()
 {
     $parents = \App\Models\Category::all();
@@ -133,7 +124,7 @@ public function create()
 public function edit($id)
 {
     $category = \App\Models\Category::findOrFail($id);
-    $parents = \App\Models\Category::where('id', '!=', $id)->get(); // عشان ميختارش نفسه parent
+    $parents = \App\Models\Category::where('id', '!=', $id)->get();
 
     return view('categories._form_edit', compact('category', 'parents'));
 }

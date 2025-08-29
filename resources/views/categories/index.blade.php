@@ -218,7 +218,7 @@ $('body').on('submit', '#catForm', function(e){
       data: payload,
       success: ()=>{
         modal.hide();
-        fetchTableOnly(); // refresh table only
+        fetchTableOnly();
         fetchTree();
       },
       error: (xhr)=> alert(xhr.responseJSON?.message || 'Error updating category')
@@ -289,21 +289,21 @@ $('#btnDeleteSelected').on('click', ()=>{
 $('#btnSearch').on('click', function(){
   state.search = $('#search').val();
   state.page = 1;
-  fetchTableOnly(); // Refresh للجدول بس
+  fetchTableOnly();
 });
 
 
 $('#perPage').on('change', function(){
   state.perPage = +$(this).val();
   state.page = 1;
-  fetchList(); // only refresh table
+  fetchList();
 });
 $('#checkAll').on('change', function(){
   $('.rowCheck').prop('checked', this.checked);
 });
 
 $('.card-header.fw-bold').on('dblclick', ()=>{
-  state.parent_id = null; state.page=1; fetchList(); // only refresh table
+  state.parent_id = null; state.page=1; fetchList(); 
 });
 
 function escapeHtml(s){ return s.replace(/[&<>"']/g, m=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
